@@ -1,10 +1,11 @@
-// Edit this section to change the About and Contact pages. Leave email blank to use LinkedIn only.
+// Edit this section to change the About and Contact pages. The public email is used for all portfolio enquiries.
 const profile = {
   name: 'Saksham Swami',
   role: 'Textile & Print Designer',
   bio: 'I design prints for clothing and interiors. My work moves between loose watercolour florals, intricate borders and geometric repeats.',
+  commercial: 'Our prints sell commercially, and some have led the market nationwide. We set trends early. By the time others catch up, we’re already drawing the next collection.',
   linkedin: 'https://www.linkedin.com/in/saksham-swami-98348b237/',
-  email: '',
+  email: 'saksham44swami@gmail.com',
   experience: [] // Each entry takes the form {dates: '2023–2025', role: 'Designer', studio: 'Studio name'}
 };
 // The first five entries appear on the cover. Each id points to assets/<id>.webp.
