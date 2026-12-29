@@ -3,7 +3,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const prints=collection.filter(d=>!d.study), looks=prints.slice(0,5), products={tee:'T-shirt',shirt:'Camp shirt',tote:'Tote bag',pillow:'Cushion'};
 const palette=d=>'<span class="palette">'+d.colors.map(c=>'<i style="background:'+c+'"></i>').join('')+'</span>';
 const arrow=(c='')=>'<span class="arrow '+c+'" aria-hidden="true"></span>';
-let cover=0,cloth,filter='All',query='',limit=12,product='tee',current=prints[0],stamp=0,timer;
+let cover=0,cloth,filter='All',query='',limit=15,product='tee',current=prints[0],stamp=0,timer;
 const emailUrl=design=>'mailto:'+profile.email+(design?'?subject='+encodeURIComponent('Print enquiry – '+design.title):'');
 $('.contact').href=emailUrl();
 $('.contact').title=profile.email;
@@ -27,6 +27,7 @@ function home(){
   <label class="search"><span></span><input type="search" aria-label="Search designs" placeholder="Search prints" value="${esc(query)}"></label></div>
   <div class="filters">${['All',...new Set(collection.map(d=>d.category))].map(c=>`<button aria-pressed="${c===filter}">${esc(c)}</button>`).join('')}</div>
   <div class="cards"></div><button class="outline" id="more">Show more +</button></section>
+  <section id="concepts" class="page"><div class="sectionhead"><h2>Concept <em>projects</em></h2><a href="#projects">All projects ${arrow('ne')}</a></div>${projectCards()}</section>
   <section id="applied" class="page"><div class="sectionhead"><h2>Prints <em>in use</em></h2><a href="#mockups">Explore mockups ${arrow('ne')}</a></div>
   <div class="applications">${Object.entries(products).map(([key,title],i)=>`<a href="${productURL(prints[[0,1,5,3][i]]||prints[0],key)}"><div id="item-${key}"></div><span>${title} ${arrow('ne')}</span></a>`).join('')}</div></section>
   ${footer()}`;
@@ -40,8 +41,8 @@ function home(){
   let start;
   $('.silk').ontouchstart=e=>start=e.touches[0].clientX;
   $('.silk').ontouchend=e=>{let delta=e.changedTouches[0].clientX-start;if(Math.abs(delta)>55)slide(delta<0?1:-1)};
-  $('.filters').onclick=e=>{if(!e.target.matches('button'))return;filter=e.target.textContent;limit=12;document.querySelectorAll('.filters button').forEach(b=>b.setAttribute('aria-pressed',b===e.target));grid()};
-  $('.search input').oninput=e=>{query=e.target.value;limit=12;grid()};
+  $('.filters').onclick=e=>{if(!e.target.matches('button'))return;filter=e.target.textContent;limit=15;document.querySelectorAll('.filters button').forEach(b=>b.setAttribute('aria-pressed',b===e.target));grid()};
+  $('.search input').oninput=e=>{query=e.target.value;limit=15;grid()};
   $('#more').onclick=()=>{limit+=24;grid()};grid();
   let io=new IntersectionObserver(([entry])=>{if(entry.isIntersecting){
     io.disconnect();Object.keys(products).forEach((key,i)=>{let box=$('#item-'+key);if(!box)return;let d=prints[[0,1,5,3][i]]||prints[0];box.style.setProperty('--ground',d.colors[0]);mock(box,d,key,100)})
@@ -102,7 +103,7 @@ async function mock(box,d,key,zoom,adjust=false){
   let t=tex.getContext('2d',{willReadFrequently:true});t.drawImage(design,0,0,tw,th);
   // Local files can still use blend compositing in browsers with stricter file origins.
   let src=t.getImageData(0,0,tw,th).data;
-  const z=zoom/100,sz=(d.id==='indigo'?tw/(w*.72):Math.min(tw/w,th/h))/z;
+  const z=zoom/100,sz=(isRepeat(d)?tw/(w*(d.repeat?.5:.72)):Math.min(tw/w,th/h))/z;
   const [A,B,C,D]=adjust?axes():[1,0,0,1];
   for(let y=0;y<h;y++)for(let x=0;x<w;x++){
     const n=(x+w*y)*4;if(!p[n+3])continue;
@@ -111,7 +112,7 @@ async function mock(box,d,key,zoom,adjust=false){
     let u=tw*.5+sz*(dx*w+fold+dx*dx*dx*115+5*Math.sin(y/72));
     let v=th*.5+sz*(dy*h+fold*.58+Math.sin(dx*6)*4+dy*dy*dy*80);
     const X=u-tw*.5,Y=v-th*.5;u=tw*.5+A*X+B*Y;v=th*.5+C*X+D*Y;
-    if(d.id==='indigo'){u=(u%tw+tw)%tw;v=(v%th+th)%th}
+    if(isRepeat(d)){u=(u%tw+tw)%tw;v=(v%th+th)%th}
     else{u=tw-Math.abs(((u%(tw*2))+tw*2)%(tw*2)-tw);v=th-Math.abs(((v%(th*2))+th*2)%(th*2)-th)}
     let q=(Math.min(tw-1,u|0)+Math.min(th-1,v|0)*tw)*4;
     for(let j=0;j<3;j++)p[n+j]=src[q+j]*lum**1.9+Math.max(0,lum-.895)*86;
@@ -127,7 +128,7 @@ function studio(d,key){
     <div class="choices">${Object.entries(products).map(([id,label])=>`<a aria-current="${id===key}" href="${productURL(d,id)}">${label}</a>`).join('')}</div>
     <div class="tiles">${prints.map(a=>`<a href="${productURL(a,key)}" aria-current="${a===d}" title="${esc(a.title)}"><img loading="lazy" alt="${esc(a.title)}" src="${art(a)}"></a>`).join('')}</div>
     ${toolsMarkup()}
-    <button id="save" class="pill">Save mockup ${arrow('down')}</button><p class="fine">Concept preview · ${d.id==='indigo'?'Repeat print':'Mirrored panel fill'}</p>
+    <button id="save" class="pill">Save mockup ${arrow('down')}</button><p class="fine">Concept preview · ${isRepeat(d)?'Repeat print':'Mirrored panel fill'}</p>
     </section></div></div>${footer()}`;
   let box=$('.stage'),render;
   const update=()=>{render=mock(box,d,key,fitZoom,true)};
@@ -137,7 +138,7 @@ function studio(d,key){
 function about(){
   main.innerHTML=`<section class="about">
    <div class="bio"><h1>Hello,</h1><h2>I’m ${esc(profile.name)}</h2><p>${esc(profile.bio)}</p>
-   <p class="market">${esc(profile.commercial)}</p><div class="stats"><span><b>${num(collection.length)}</b>Selected prints</span><span><b>${num(new Set(collection.map(a=>a.category)).size)}</b>Collections</span><span><b>04</b>Applications</span></div>
+   <p class="market">${esc(profile.commercial)}</p><div class="stats"><span><b>${num(collection.length)}</b>Selected prints</span><span><b>${num(new Set(collection.map(a=>a.category)).size)}</b>Collections</span><span><b>${num(projects.length)}</b>Projects</span></div>
    <div class="contactline">
     <a class="pill email" href="${esc(emailUrl())}">${esc(profile.email)} ${arrow('ne')}</a>
     <button type="button" id="copyEmail" title="Copy email address" aria-label="Copy email address"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M5 16a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2"/></svg></button>
@@ -157,6 +158,7 @@ function route(){
     fitting(selected); title=selected.title;
   }else if(path==='panels'){if(d&&!d.study)selected=d; panelRoom(!selected||selected.study?prints[1]:selected);title='Panel system'}
   else if(path==='mockups'){studio(d&&!d.study?d:selected&&!selected.study?selected:current,Object.hasOwn(products,key)?key:product);title='Mockups'}
+  else if(path==='projects')title=projectPage(id);
   else if(path==='about'){about();title='About'}
   else if(!$('#home'))home();
   document.querySelectorAll('nav a').forEach(a=>a.setAttribute('aria-current',a.hash==='#'+(['gallery','print'].includes(path)?'work':path)));
@@ -177,4 +179,4 @@ document.addEventListener('click',e=>{
   const link=e.target.closest('a');if(link&&link.hash===location.hash&&location.hash&&link.origin===location.origin){e.preventDefault();route()}
 });
 addEventListener('keydown',e=>{if(!cloth||scrollY>innerHeight*.55||$('dialog[open]')||e.target.matches('input'))return;if(e.key==='ArrowRight')slide(1);if(e.key==='ArrowLeft')slide(-1)});
-selected=prints[1]||prints[0];history.scrollRestoration='manual';addEventListener('hashchange',route);route();
+selected=prints[1]||prints[0];history.scrollRestoration='manual';addEventListener('hashchange',route);route();

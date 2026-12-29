@@ -29,6 +29,10 @@ The optional tool recursively reads images and the first page of each PDF. It wr
 
 The product previews are visual simulations. Indigo Garden uses a purpose-made repeat. Other designs use mirrored fills. For licensing or production use your approved originals.
 
+## Concept projects
+
+projects.js holds the case studies shown at #projects. Each record has a title, a cover image, a short lead, facts, colours and a list of blocks (image, pair, swatches, models, spec). Images are WebP files in assets, named without the extension. A print with a `repeat` value in collection.js tiles as a true repeat at that size in pixels, and `look` picks the garment used in the gallery. Colourways of those prints are listed in `editions` and `repeatFamilies` in looks.js.
+
 ## International edition
 
 Work opens the live fitting room. Select a design from the strip, choose a model and adjust the scale. Click the model or print for a larger view. The nine Monsoon colourways share the same artwork family. Claret Court offers additional border variations. Smaller archive studies are rough visual previews. The models and product blanks are AI-generated. The site maps actual textile images onto them in the browser.

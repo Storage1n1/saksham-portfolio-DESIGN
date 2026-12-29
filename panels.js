@@ -30,7 +30,7 @@ function makePanels(canvas,d){
  const slider=$('#assembly'),toggle=$('#sew'),label=$('#phase');
  let alive=true,progress=reduced?1:0,playing=!reduced,yaw=-.22,last=0,elapsed=0,raf,texture=null,drag=null;
  const frame=ctx.createImageData(W,H),out=frame.data,depth=new Float32Array(W*H);
- const [A0,B0,C0,D0]=axes(),mag=100/fitZoom;
+ const [A0,B0,C0,D0]=axes(),mag=100/fitZoom*(d.repeat?2.2:1);
  const N=84,M=22,s=W/696;
  function drawTriangle(a,b,c,skirt,side){
    let x=a.x*s,y=a.y*s,bx=b.x*s-x,by=b.y*s-y,cx=c.x*s-x,cy=c.y*s-y,A=bx*cy-by*cx;
@@ -49,7 +49,7 @@ function makePanels(canvas,d){
      if(side)V=1-V;
      const m=(U-.5)*mag,nv=(V-.5)*mag;
      U=.5+m*A0+nv*B0;V=.5+m*C0+nv*D0;
-     if(d.id==='indigo'){U-=Math.floor(U);V-=Math.floor(V)}
+     if(isRepeat(d)){U-=Math.floor(U);V-=Math.floor(V)}
      else{U=1-Math.abs((U+4)%2-1);V=1-Math.abs((V+4)%2-1)}
      const at=(Math.min(1023,Math.max(0,U*1023|0))+Math.min(1023,Math.max(0,V*1023|0))*1024)*4;
      let lum=p*a.l+r*b.l+q*c.l;

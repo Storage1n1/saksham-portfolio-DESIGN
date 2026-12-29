@@ -1,4 +1,10 @@
 const editions = {
+  "sprigrose": ["Sprig Rosewood", ["#7A2E38", "#F2EFE8", "#BFD4E6"]],
+  "sprigice": ["Sprig Ice", ["#BFD4E6", "#3E2C26", "#F2EFE8"]],
+  "wavedenim": ["Wave Denim", ["#3F6291", "#F2EFE8", "#BFD4E6"]],
+  "waveolive": ["Wave Olive", ["#F2EFE8", "#6F6B3F", "#3E2C26"]],
+  "rivernight": ["River Night", ["#161B2B", "#24406E", "#C9902F", "#8C2F2A", "#F1EBDD"]],
+  "riversand": ["River Sand", ["#D9C3A0", "#24406E", "#8C2F2A", "#C9902F", "#161B2B"]],
   "top08": [
     "Pistachio Bloom",
     [
@@ -84,11 +90,15 @@ const editions = {
 const resource=name=>typeof files==='undefined'?'assets/'+name:files[name];
 const waterIDs=['monsoon','top08','lilac','peony','top12','top13','top14','mulberry','topD8'];
 const claretIDs=['wine','mauve','blue','burgundy'];
+const repeatFamilies=[['rivermarch','rivernight','riversand'],['sprig','sprigrose','sprigice'],['wave','wavedenim','waveolive']];
+const familyOf=id=>[waterIDs,claretIDs,...repeatFamilies].find(f=>f.includes(id))||[id];
 const isBorder=id=>[...claretIDs,'saffron','aqua','mist','damask'].includes(id);
-const allDesigns=()=>collection.concat(Object.entries(editions).map(([id,[title,colors]])=>({
+const allDesigns=()=>collection.concat(Object.entries(editions).map(([id,[title,colors]])=>{
+ const family=repeatFamilies.find(f=>f.includes(id)),parent=family&&collection.find(d=>d.id===family[0]);
+ return parent?{...parent,id,title,colors,note:'A colourway of '+parent.title+'.'}:{
  id,title,colors,category:waterIDs.includes(id)?'Watercolour':'Ornamental',
  note:waterIDs.includes(id)?'A colourway of the Monsoon series.':'A border variation of Claret Court.'
-})));
+}}));
 const findDesign=id=>allDesigns().find(d=>d.id===id);
 let selected,model='wrap',fitZoom=100,panelStop=null;
 let angle=0,flipX=false,flipY=false;
@@ -153,7 +163,8 @@ function pickLook(change,d){
  document.querySelectorAll('[data-model]').forEach(b=>{b.setAttribute('aria-pressed',model===b.dataset.model);b.onclick=()=>choose(b.dataset.model)})
 }
 
-const original=d=>waterIDs.includes(d.id)&&editions[d.id]?'monsoon':claretIDs.includes(d.id)?'wine':d.id;
+const original=d=>waterIDs.includes(d.id)&&editions[d.id]?'monsoon':claretIDs.includes(d.id)?'wine':repeatFamilies.find(f=>f.includes(d.id))?.[0]||d.id;
+const isRepeat=d=>d.id==='indigo'||!!d.repeat;
 const clamp01=n=>Math.max(0,Math.min(1,n));
 function patternSrc(d){return d.id==='indigo'?resource('repeat.webp'):art(d)}
 function getRect(d,img){
@@ -252,7 +263,7 @@ function dressModel(base,design,d,key,zoom,neutral=false){
  if(surface?.base!==base||surface.key!==key)surface=buildSurface(base,key);
  if(inkMap?.design!==design)inkMap=sampleFabric(design,d);
  const {canvas,ctx,frame,index,uv,lighting,count}=surface,{tw,th,src}=inkMap,p=frame.data;
- const border=isBorder(d.id),repeat=d.id==='indigo',size=(repeat?660:d.study?380:border?910:900)*zoom/100;
+ const border=isBorder(d.id),repeat=isRepeat(d),size=(d.repeat||(repeat?660:0)||(d.study?380:border?910:900))*zoom/100;
  const [A,B,C,D]=neutral?[1,0,0,1]:axes(),step=th/size;
  const period=repeat?1:2;
  for(let i=0;i<count;i++){
@@ -271,7 +282,7 @@ function dressModel(base,design,d,key,zoom,neutral=false){
 
 // Landing page: each print on a model. One job at a time, grouped by garment so the cut is built once.
 const modelJobs=[];let modelBusy=false;
-const lookFor=(d,i)=>isBorder(d.id)?['kurung','gown','qipao'][i%3]:keys[i%keys.length];
+const lookFor=(d,i)=>d.look?d.look:isBorder(d.id)?['kurung','gown','qipao'][i%3]:keys[i%keys.length];
 function onModel(d,key,owner,width=720){return new Promise(done=>{modelJobs.push({d,key,owner,width,done});pumpModels()})}
 async function pumpModels(){
  if(modelBusy)return;modelBusy=true;
@@ -315,7 +326,7 @@ function fitting(d){
  }
  const mount=$('.fitting'),spec=$('.spec'),wear=$('.wear');
  mount.style.setProperty('--ground',d.colors[0]);mount.style.setProperty('--accent',d.colors[2]);
- const series=waterIDs.includes(d.id)?waterIDs:claretIDs.includes(d.id)?claretIDs:[d.id];
+ const series=familyOf(d.id);
  const variants=series.map(findDesign);
  const index=collection.findIndex(a=>a.id===original(d));
  const jump=step=>change(collection[(index+collection.length+step)%collection.length]);
