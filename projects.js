@@ -2,7 +2,7 @@
 // Block types: image {src, caption, tall}, models {prints:[[design, look]], caption}, swatches {prints, caption}, spec {title, rows, note}.
 const projects = [
   {
-    id: 'river', title: 'Across the River', kind: 'Streetwear capsule', year: '2026', cover: 'river-bandana', ground: '#D9C3A0',
+    id: 'river', title: 'Across the River', kind: 'Streetwear capsule', year: '2026', cover: 'river-bandana', coverInBlocks: true, ground: '#D9C3A0',
     lead: 'A capsule about one meeting: Alexander reaches the Hydaspes river in 326 BC and finds King Porus and his war elephants on the far bank.',
     facts: [['Pieces', 'Bandana, hoodie, two tees, tracksuit'], ['Artwork', 'Placement prints, badge, border tape, all-over'], ['Colours', 'Six, shared by every piece']],
     colors: [['Night', '#161B2B'], ['Lapis', '#24406E'], ['Madder', '#8C2F2A'], ['Saffron', '#C9902F'], ['Sand', '#D9C3A0'], ['Chalk', '#F1EBDD']],
@@ -44,30 +44,31 @@ const projects = [
     ]
   }
 ];
+projects.unshift(...added.projects); // newest first
 const projectImage = (src, alt, lazy = true) => `<button class="zoom" aria-label="Enlarge: ${esc(alt)}"><img ${lazy ? 'loading="lazy"' : ''} src="${resource(src + '.webp')}" alt="${esc(alt)}"></button>`;
-const projectCards = () => `<div class="projectcards">${projects.map(p => `<a href="#projects/${p.id}"><div style="--ground:${p.ground}"><img loading="lazy" src="${resource(p.cover + '.webp')}" alt=""></div><section><h3>${esc(p.title)}</h3><span>${esc(p.kind)} ${arrow('ne')}</span></section></a>`).join('')}</div>`;
+const projectCards = (limit = projects.length) => `<div class="projectcards">${projects.slice(0, limit).map(p => `<a href="#projects/${p.id}"><div style="--ground:${p.ground}"><img loading="lazy" src="${resource(p.cover + '.webp')}" alt=""></div><section><h3>${esc(p.title)}</h3><span>${esc(p.kind)} ${arrow('ne')}</span></section></a>`).join('')}</div>`;
 
 function projectBlock(b) {
   const caption = b.caption ? `<figcaption>${esc(b.caption)}</figcaption>` : '';
-  if (b.type === 'image') return `<figure class="${b.tall ? 'tall' : ''}">${projectImage(b.src, b.caption)}${caption}</figure>`;
-  if (b.type === 'pair') return `<div class="pairfig">${b.items.map(([src, text]) => `<figure>${projectImage(src, text)}<figcaption>${esc(text)}</figcaption></figure>`).join('')}</div>`;
-  if (b.type === 'swatches') return `<figure><div class="triple">${b.prints.map(id => { const d = findDesign(id); return `<a class="clothswatch" href="#print/${id}" aria-label="Try ${esc(d.title)} on a model" style="background-image:url(${art(d)})"><span>${esc(d.title)} ${arrow('ne')}</span></a>` }).join('')}</div>${caption}</figure>`;
+  if (b.type === 'image') return `<figure class="${b.tall ? 'tall' : ''}">${projectImage(b.src, b.alt || b.caption || 'Project picture')}${caption}</figure>`;
+  if (b.type === 'pair') return `<div class="pairfig">${b.items.map(([src, text]) => `<figure>${projectImage(src, text || 'Project picture')}${text ? `<figcaption>${esc(text)}</figcaption>` : ''}</figure>`).join('')}</div>`;
+  if (b.type === 'swatches') return `<figure><div class="triple">${b.prints.map(id => { const d = findDesign(id); return `<a class="clothswatch" href="#print/${id}" aria-label="Try ${esc(d.title)} on a model" style="background-image:url(${art(d)})${d.repeat ? '' : ';background-size:cover'}"><span>${esc(d.title)} ${arrow('ne')}</span></a>` }).join('')}</div>${caption}</figure>`;
   if (b.type === 'models') return `<figure><div class="triple">${b.prints.map(([id, look]) => { const d = findDesign(id); return `<a class="on-model" data-id="${id}" data-key="${look}" href="#print/${id}/${look}" aria-label="Open ${esc(d.title)} in the fitting room" style="--ground:${d.colors[0]}"></a>` }).join('')}</div>${caption}</figure>`;
   return `<div class="specsheet"><div><h2>${esc(b.title)}</h2><p>${esc(b.note)}</p></div><dl>${b.rows.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl></div>`;
 }
 function projectPage(id) {
   const p = projects.find(a => a.id === id);
   if (!p) {
-    main.innerHTML = `<section class="page projectindex"><h1>Projects</h1><p>Small collections built around one idea, from the first artwork to the spec. All are self-initiated concepts.</p>${projectCards()}</section>${footer()}`;
+    main.innerHTML = `<section class="page projectindex"><h1>Projects</h1><p>Small collections built around one idea, from the first artwork to the spec. Projects marked concept are self-initiated.</p>${projectCards()}</section>${footer()}`;
     return 'Projects';
   }
   const next = projects[(projects.indexOf(p) + 1) % projects.length];
   main.innerHTML = `<article class="project" style="--ground:${p.ground}">
    <section class="projecthead"><div class="crumb"><a href="#projects">${arrow('back')} All projects</a></div>
     <div class="projectintro"><h1>${esc(p.title)}</h1><div><p>${esc(p.lead)}</p>
-    <dl>${[['Type', p.kind + ', concept'], [/^\d+$/.test(p.year) ? 'Year' : 'Season', p.year], ...p.facts].map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl></div></div>
-    <div class="colourcard" style="--cols:${p.colors.length > 6 ? 5 : 3}">${p.colors.map(([n, c]) => `<span><i style="background:${c}"></i>${esc(n)}<br>${c}</span>`).join('')}</div></section>
-   <div class="projectbody">${(p.id === 'river' ? '' : projectBlock({type: 'image', src: p.cover, caption: ''})) + p.blocks.map(projectBlock).join('')}</div>
+    <dl>${[['Type', p.kind + (p.client ? '' : ', concept')], [/^\d+$/.test(p.year) ? 'Year' : 'Season', p.year], ...p.facts].map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl></div></div>
+    <div class="colourcard" style="--cols:${p.colors.length > 6 ? 5 : 3}">${p.colors.map(([n, c]) => `<span><i style="background:${c}"></i>${n ? esc(n) + '<br>' : ''}${c}</span>`).join('')}</div></section>
+   <div class="projectbody">${(p.coverInBlocks ? '' : projectBlock({type: 'image', src: p.cover, caption: '', alt: p.title})) + p.blocks.map(projectBlock).join('')}</div>
    <a class="nextproject" href="#projects/${next.id}"><span>Next project</span><strong>${esc(next.title)} ${arrow()}</strong></a>
   </article>${footer()}`;
   document.querySelectorAll('.project .zoom').forEach(b => b.onclick = () => enlarge(b.firstChild.src, b.firstChild.alt));

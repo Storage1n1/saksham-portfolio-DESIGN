@@ -91,6 +91,9 @@ const resource=name=>typeof files==='undefined'?'assets/'+name:files[name];
 const waterIDs=['monsoon','top08','lilac','peony','top12','top13','top14','mulberry','topD8'];
 const claretIDs=['wine','mauve','blue','burgundy'];
 const repeatFamilies=[['rivermarch','rivernight','riversand'],['sprig','sprigrose','sprigice'],['wave','wavedenim','waveolive']];
+// Prints that come with the projects in added.js
+collection.splice(collection.findIndex(d=>d.study),0,...added.prints);
+added.families.forEach(f=>{repeatFamilies.push(f.ids);f.ways.forEach(w=>editions[w.id]=[w.title,w.colors])});
 const familyOf=id=>[waterIDs,claretIDs,...repeatFamilies].find(f=>f.includes(id))||[id];
 const isBorder=id=>[...claretIDs,'saffron','aqua','mist','damask'].includes(id);
 const allDesigns=()=>collection.concat(Object.entries(editions).map(([id,[title,colors]])=>{

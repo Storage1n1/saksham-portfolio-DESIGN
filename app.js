@@ -26,7 +26,7 @@ function home(){
   </div></section>
   ${processSection()}
   ${craftSection()}
-  <section id="concepts" class="page"><div class="sectionhead"><h2>Concept <em>projects</em></h2><a href="#projects">All projects ${arrow('ne')}</a></div>${projectCards()}</section>
+  <section id="concepts" class="page"><div class="sectionhead"><h2>Concept <em>projects</em></h2><a href="#projects">All projects ${arrow('ne')}</a></div>${projectCards(6)}</section>
   <section id="gallery" class="page"><div class="sectionhead"><h2>Selected <em>work</em><sup>(${num(collection.length)})</sup></h2>
   <label class="search"><span></span><input type="search" aria-label="Search designs" placeholder="Search prints" value="${esc(query)}"></label></div>
   <div class="filters">${['All',...new Set(collection.map(d=>d.category))].map(c=>`<button aria-pressed="${c===filter}">${esc(c)}</button>`).join('')}</div>
