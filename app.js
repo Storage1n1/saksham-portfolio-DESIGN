@@ -3,7 +3,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const prints=collection.filter(d=>!d.study), looks=prints.slice(0,5), products={tee:'T-shirt',shirt:'Camp shirt',tote:'Tote bag',pillow:'Cushion'};
 const palette=d=>'<span class="palette">'+d.colors.map(c=>'<i style="background:'+c+'"></i>').join('')+'</span>';
 const arrow=(c='')=>'<span class="arrow '+c+'" aria-hidden="true"></span>';
-let cover=0,cloth,filter='All',query='',limit=15,product='tee',current=prints[0],stamp=0,timer;
+let cover=0,cloth,filter='All',query='',limit=9,product='tee',current=prints[0],stamp=0,timer;
 const emailUrl=design=>'mailto:'+profile.email+(design?'?subject='+encodeURIComponent('Print enquiry – '+design.title):'');
 $('.contact').href=emailUrl();
 $('.contact').title=profile.email;
@@ -15,7 +15,8 @@ function home(){
   <div class="silk runway"><a class="swatch" aria-label="Open the flat print"><img alt=""></a></div>
   <div class="intro"><small><i></i>${esc(profile.role)}</small>
   <h1>${esc(profile.name.split(' ')[0])}<br><em>${esc(profile.name.split(' ').slice(1).join(' '))}</em></h1>
-  <a class="pill" href="#work">Explore work ${arrow('down')}</a></div>
+  <p class="coverline">Prints for clothing and interiors, from the first drawing to the production file.</p>
+  <div class="coverlinks"><a class="pill" href="#process">See how I work ${arrow('down')}</a><a class="textlink" href="#gallery">All prints</a></div></div>
   <div class="deck">
    <div class="advance"><button aria-label="Previous featured print" class="circle" id="previous">${arrow('back')}</button>
    <button aria-label="Next featured print" class="circle" id="next">${arrow()}</button></div>
@@ -23,14 +24,18 @@ function home(){
    <a id="caption" aria-live="polite"></a>
    <button id="pause" class="circle"></button>
   </div></section>
+  ${processSection()}
+  ${craftSection()}
+  <section id="concepts" class="page"><div class="sectionhead"><h2>Concept <em>projects</em></h2><a href="#projects">All projects ${arrow('ne')}</a></div>${projectCards()}</section>
   <section id="gallery" class="page"><div class="sectionhead"><h2>Selected <em>work</em><sup>(${num(collection.length)})</sup></h2>
   <label class="search"><span></span><input type="search" aria-label="Search designs" placeholder="Search prints" value="${esc(query)}"></label></div>
   <div class="filters">${['All',...new Set(collection.map(d=>d.category))].map(c=>`<button aria-pressed="${c===filter}">${esc(c)}</button>`).join('')}</div>
   <div class="cards"></div><button class="outline" id="more">Show more +</button></section>
-  <section id="concepts" class="page"><div class="sectionhead"><h2>Concept <em>projects</em></h2><a href="#projects">All projects ${arrow('ne')}</a></div>${projectCards()}</section>
   <section id="applied" class="page"><div class="sectionhead"><h2>Prints <em>in use</em></h2><a href="#mockups">Explore mockups ${arrow('ne')}</a></div>
   <div class="applications">${Object.entries(products).map(([key,title],i)=>`<a href="${productURL(prints[[0,1,5,3][i]]||prints[0],key)}"><div id="item-${key}"></div><span>${title} ${arrow('ne')}</span></a>`).join('')}</div></section>
+  ${productionSection()}
   ${footer()}`;
+  bindProcess();bindCraft();
   // Cover = the featured prints worn by the models, changing every few seconds.
   let show;const tick=()=>{clearInterval(show);if(cloth.playing)show=setInterval(()=>slide(1),6000)};
   cloth={playing:!matchMedia('(prefers-reduced-motion: reduce)').matches,toggle(){this.playing=!this.playing;tick()},destroy(){clearInterval(show)}};
@@ -41,8 +46,8 @@ function home(){
   let start;
   $('.silk').ontouchstart=e=>start=e.touches[0].clientX;
   $('.silk').ontouchend=e=>{let delta=e.changedTouches[0].clientX-start;if(Math.abs(delta)>55)slide(delta<0?1:-1)};
-  $('.filters').onclick=e=>{if(!e.target.matches('button'))return;filter=e.target.textContent;limit=15;document.querySelectorAll('.filters button').forEach(b=>b.setAttribute('aria-pressed',b===e.target));grid()};
-  $('.search input').oninput=e=>{query=e.target.value;limit=15;grid()};
+  $('.filters').onclick=e=>{if(!e.target.matches('button'))return;filter=e.target.textContent;limit=9;document.querySelectorAll('.filters button').forEach(b=>b.setAttribute('aria-pressed',b===e.target));grid()};
+  $('.search input').oninput=e=>{query=e.target.value;limit=9;grid()};
   $('#more').onclick=()=>{limit+=24;grid()};grid();
   let io=new IntersectionObserver(([entry])=>{if(entry.isIntersecting){
     io.disconnect();Object.keys(products).forEach((key,i)=>{let box=$('#item-'+key);if(!box)return;let d=prints[[0,1,5,3][i]]||prints[0];box.style.setProperty('--ground',d.colors[0]);mock(box,d,key,100)})
@@ -147,10 +152,11 @@ function about(){
    <img class="portrait" src="${resource('saksham.webp')}" width="1024" height="1536" alt="Saksham Swami wearing a black blazer and a patterned shirt">
    </section>${profile.experience.length?'<section class="experience page"><h2>Experience</h2>'+profile.experience.map(x=>'<p>'+esc(x.dates)+' · '+esc(x.role)+' · '+esc(x.studio)+'</p>').join('')+'</section>':''}${footer()}`
 }
+const homeParts=['process','craft','concepts','gallery','applied','production'];
 function route(){
   const [path,id,key]=location.hash.slice(1).split('/'),d=findDesign(id);
   document.querySelectorAll('dialog[open]').forEach(e=>e.close());
-  if(panelStop){panelStop();panelStop=null} if(!['gallery','home',''].includes(path)&&cloth){cloth.destroy();cloth=null}
+  if(panelStop){panelStop();panelStop=null} if(![...homeParts,'home',''].includes(path)&&cloth){cloth.destroy();cloth=null}
   let title='';
   if(path==='work'||path==='print'){
     selected=d||selected||prints[1];
@@ -163,7 +169,7 @@ function route(){
   else if(!$('#home'))home();
   document.querySelectorAll('nav a').forEach(a=>a.setAttribute('aria-current',a.hash==='#'+(['gallery','print'].includes(path)?'work':path)));
   document.title=(title?title+' · ':'')+profile.name+' — '+profile.role;
-  if(path==='gallery')$('#gallery').scrollIntoView();else scrollTo(0,0)
+  if(homeParts.includes(path)&&$('#'+path))$('#'+path).scrollIntoView();else scrollTo(0,0)
 }
 document.addEventListener('click',e=>{
   if(e.target.closest('#copyEmail')){
