@@ -42,7 +42,7 @@ function home(){
   $('#next').onclick=()=>{slide(1);tick()};$('#previous').onclick=()=>{slide(-1);tick()};
   function motion(){let p=$('#pause');p.innerHTML=cloth.playing?'<span class="pause"></span>':'<span class="play"></span>';p.title=cloth.playing?'Pause slideshow':'Play slideshow';p.setAttribute('aria-label',p.title)}
   coverCache.clear();$('#pause').onclick=()=>{cloth.toggle();motion()};motion();slide(0);tick();
-  looks.forEach((d,i)=>{if(i)coverCache.set(i,onModel(d,coverLooks[i],$('.runway'),900))});
+  looks.forEach((d,i)=>{if(i)coverCache.set(i,onModel(d,coverLooks[i],$('.runway'),900,true))});
   let start;
   $('.silk').ontouchstart=e=>start=e.touches[0].clientX;
   $('.silk').ontouchend=e=>{let delta=e.changedTouches[0].clientX-start;if(Math.abs(delta)>55)slide(delta<0?1:-1)};
@@ -61,7 +61,7 @@ function slide(step){
   $('#caption').href='#print/'+d.id+'/'+key;$('#caption').innerHTML=esc(d.title)+' <span class="worn">· '+esc(modelNames[key])+'</span>'+arrow('ne');
   $('.cover').style.setProperty('--wash',d.colors[0]);
   $('.swatch').href='#print/'+d.id+'/'+key;$('.swatch img').src=art(d);$('.swatch img').className=d.id;
-  if(!coverCache.has(cover))coverCache.set(cover,onModel(d,key,stage,900));
+  if(!coverCache.has(cover))coverCache.set(cover,onModel(d,key,stage,900,true));
   coverCache.get(cover).then(c=>{
     if(!c){coverCache.delete(shown);return}
     if(cover!==shown||!stage.isConnected||c.parentNode===stage)return;
@@ -69,7 +69,7 @@ function slide(step){
     stage.prepend(c);requestAnimationFrame(()=>requestAnimationFrame(()=>c.classList.add('ready')))
   })
 }
-const coverLooks=['wrap','gown','kurung','qipao','resort'],coverCache=new Map();
+const coverLooks=['wrap','gown','kurung','kaftan','robe'],coverCache=new Map();
 const cardObserver=new IntersectionObserver(entries=>entries.forEach(e=>{
   if(!e.isIntersecting)return;cardObserver.unobserve(e.target);
   const box=e.target,d=findDesign(box.dataset.id);

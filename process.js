@@ -16,8 +16,8 @@ const processSteps = [
   {title: 'Colour separation', text: 'For screen printing, each ink gets its own plate. Turn the plates on and off to see how they build the picture.',
     controls: `<div class="ctl-row" id="platePick">${processInks.map(([id, name, hex]) => `<button aria-pressed="true" data-plate="${id}"><i style="background:${hex}"></i>${name}</button>`).join('')}</div>`,
     layer: () => `<div class="plates">${processInks.map(([id, name]) => `<img data-plate="${id}" src="${resource('plate-' + id + '.webp')}" alt="${name} plate">`).join('')}</div>`},
-  {title: 'Placement', text: 'The same art is redrawn as a 9 cm chest badge and a 30 × 38 cm back print, sized to clear the pocket and the hood.',
-    layer: () => `<img class="cover-img" src="${resource('process-placement.webp')}" alt="Navy hoodie with a chest badge and an arched back print">`},
+  {title: 'Placement', text: 'The same art becomes a 30 × 38 cm back print that sits clear of the hood, and lettering for a tee.',
+    layer: () => `<img class="cover-img" src="${resource('river-worn.webp')}" alt="Navy hoodie with an arched elephant print on the back, and a white tee with lettering">`},
   {title: 'On the garment', text: 'The print goes on a body before anything is sampled. Problems with scale and flow show up here first.',
     controls: `<div class="ctl-row" id="lookPick">${processLooks.map(([id, name], i) => `<button aria-pressed="${!i}" data-wear="${id}">${name}</button>`).join('')}</div>`,
     layer: () => '<div class="wearing" id="processWear"></div>'},
@@ -59,12 +59,12 @@ function bindProcess() {
 }
 
 const craft = [
-  {cls: 'wide', href: '#print/monsoon/gown', title: 'Painted florals', text: 'Loose watercolour washes with drawn flowers on top.', pic: () => `<div class="split"><div style="background-image:url(${resource('monsoon.webp')})"></div><div class="on-model" data-id="monsoon" data-key="gown" style="--ground:#F2DEBD"></div></div>`},
+  {cls: 'wide', href: '#print/monsoon/kaftan', title: 'Painted florals', text: 'Loose watercolour washes with drawn flowers on top.', pic: () => `<div class="split"><div style="background-image:url(${resource('monsoon.webp')})"></div><div class="on-model" data-id="monsoon" data-key="kaftan" style="--ground:#F2DEBD"></div></div>`},
   {cls: 'narrow', href: '#print/saffron/kurung', title: 'Border prints', text: 'The border sits at the hem and the cuffs, the field thins out above it.', pic: () => `<div class="on-model" data-id="saffron" data-key="kurung" style="--ground:#ED8C67"></div>`},
   {cls: 'narrow', href: '#panels/mulberry', title: 'Engineered panels', text: 'Four flat pieces, placed so the print meets at the seams.', pic: () => `<img class="whole" loading="lazy" src="${resource('craft-panels.webp')}" alt="Flat dress panels and the assembled dress">`},
   {cls: 'wide', href: '#projects/forest-walk', title: 'Knit charts', text: 'One square is one stitch, from the chart to the sock.', pic: () => `<img loading="lazy" src="${resource('craft-knit.webp')}" alt="Fox knit chart next to the finished sock">`},
   {cls: 'wide', href: '#projects/soft-hours', title: 'Stripes and geometrics', text: 'Coordinates that sit next to a print without fighting it.', pic: () => `<div class="split three"><div style="background-image:url(${resource('wave.webp')});background-size:70%"></div><div style="background-image:url(${resource('sprigrose.webp')});background-size:80%"></div><div style="background-image:url(${resource('wavedenim.webp')});background-size:70%"></div></div>`},
-  {cls: 'narrow', href: '#mockups/peony/pillow', title: 'Home textiles', text: 'Cushions and totes, with the print scaled to the product.', pic: () => '<div class="mocked" id="craftMock" style="--ground:#C3D2DF"></div>'}
+  {cls: 'narrow', href: '#mockups/peony/pillow', title: 'Home textiles', text: 'Indigo Garden, Monsoon Gold and Peony Sky as a cushion set.', pic: () => `<img loading="lazy" src="${resource('home-cushions.webp')}" alt="Three cushions with Indigo Garden, Monsoon Gold and Peony Sky on a linen sofa">`}
 ];
 function craftSection() {
   return `<section id="craft" class="page craft"><div class="sectionhead"><h2>Other <em>techniques</em></h2><a href="#work">Open the fitting room ${arrow('ne')}</a></div>
@@ -72,8 +72,6 @@ function craftSection() {
 }
 function bindCraft() {
   document.querySelectorAll('.craft .on-model').forEach(box => cardObserver.observe(box));
-  const seen = new IntersectionObserver(([e]) => { if (e.isIntersecting) { seen.disconnect(); mock($('#craftMock'), findDesign('peony'), 'pillow', 100) } }, {rootMargin: '300px'});
-  seen.observe($('#craftMock'));
 }
 const production = [
   ['Production artwork', 'Repeats, colour separations and placements for screen printing, embroidery and sublimation.'],

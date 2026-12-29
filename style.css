@@ -111,8 +111,6 @@ dialog{background:var(--paper);color:var(--ink);border:0;padding:60px;max-width:
 .modelview{position:relative;height:100%;min-width:0;display:flex;justify-content:center;overflow:hidden}
 .wear{position:absolute;inset:0;cursor:zoom-in;display:block;width:100%;height:100%}
 .wear canvas,.wear img{height:100%;width:100%;object-fit:contain;object-position:center bottom;filter:drop-shadow(8px 14px 15px #4836261b)}
-.wear.gown canvas{height:139%;width:115%;margin-left:-4%;object-position:50% top}
-.wear.resort canvas{height:112%;object-position:center top}
 .stamp{position:absolute;top:8%;left:0;z-index:1;font-size:10px;letter-spacing:.16em;writing-mode:vertical-lr;transform:rotate(180deg);display:flex;gap:18px}
 
 
@@ -160,13 +158,12 @@ dialog{background:var(--paper);color:var(--ink);border:0;padding:60px;max-width:
 .pairswitch button[aria-pressed=true]{border-color:var(--ink)}
 .pieces{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start}
 .pieces button{display:grid;justify-items:start;text-align:left}.pieces span{display:flex;gap:14px}
-@media(max-width:1000px){.fitting-body{grid-template-columns:47% 49%}.sheetrow{gap:13px}.pattern-room{grid-template-columns:36% 61%;gap:3%}.board{padding:14px}.cutcopy h1{font-size:50px}.wear.gown canvas{height:122%}}
+@media(max-width:1000px){.fitting-body{grid-template-columns:47% 49%}.sheetrow{gap:13px}.pattern-room{grid-template-columns:36% 61%;gap:3%}.board{padding:14px}.cutcopy h1{font-size:50px}}
 @media(max-width:760px),(max-aspect-ratio:4/5){
  nav{gap:clamp(11px,3.5vw,28px);font-size:clamp(12px,3.45vw,15px)}header{padding:0 4vw}
  .fitting-body{height:auto;display:flex;flex-direction:column;gap:0;padding:0}
  .modelview{height:clamp(350px,53svh,580px);width:100%;background:linear-gradient(transparent 85%,#20263708)}
  .stamp{left:6%}
- .wear.gown canvas{height:130%;width:100%;margin:0}
  .spec{padding:26px 6vw 28px;max-width:680px}.spec h1{font-size:clamp(38px,9vw,60px)}
  .sheetrow{--flat:clamp(147px,40vw,220px)}.versions{min-width:100px}
  .actions{font-size:13px;gap:10px}.actions a{gap:5px}.inks button{font-size:10px}
@@ -203,15 +200,11 @@ dialog{background:var(--paper);color:var(--ink);border:0;padding:60px;max-width:
 .wardrobe{position:absolute;left:4px;top:50%;transform:translateY(-50%);display:grid;gap:var(--rail-gap);z-index:2}
 .wardrobe button{background:#eeeae0;width:var(--portrait);height:var(--portrait);position:relative;border:1px solid #18233315;border-radius:50%;outline-offset:3px}
 .wardrobe img{width:100%;height:100%;object-fit:cover;object-position:50% top;border-radius:50%}
-.wardrobe [data-model="wrap"] img{object-position:50% 3%}
 .wardrobe button[aria-pressed=true]{outline:1.6px solid var(--ink);background:#fffaf1}
 .wardrobe button:hover{transform:translateX(3px)}
 .wardrobe button span{opacity:0;pointer-events:none;position:absolute;left:calc(100% + 10px);background:var(--ink);color:#fff;padding:8px 12px;white-space:nowrap;border-radius:22px;font-size:12px;transition:opacity .16s}
 .wardrobe button:is(:hover,:focus-visible) span{opacity:1}
 .wear{left:calc(var(--portrait) * .62);width:calc(100% - var(--portrait) * .62);top:1%;height:99%;align-items:flex-start}
-.wear.wrap canvas{height:108%;object-position:50% top;transform:translateX(5%)}
-.wear.qipao canvas{height:114%;object-position:center top}
-.wear.jacket canvas{height:107%;object-position:center top}
 .look-label{position:absolute;left:calc(50% + var(--portrait) * .31);transform:translateX(-50%);bottom:4.6%;display:flex;align-items:center;justify-content:center;background:#fffdf6ed;color:var(--ink);backdrop-filter:blur(14px);border-radius:50px;box-shadow:0 4px 22px #121d341a;padding:3px}
 .look-label div{display:grid;gap:3px;text-align:center;min-width:119px}
 .look-label div span{text-transform:uppercase;font-size:9px;letter-spacing:.17em}
@@ -243,16 +236,13 @@ dialog{background:var(--paper);color:var(--ink);border:0;padding:60px;max-width:
  .spec h1{font-size:clamp(42px,min(4.85vw,7.4vh),107px);text-wrap:balance}
  .sheetrow{--flat:clamp(148px,min(21.7vh,17vw),267px)}
 }
-@media(max-width:1000px){.wardrobe{left:6px}.modelview .stamp{font-size:8px;letter-spacing:.1em}.modelview{--portrait:43px}.wear.gown canvas{margin-left:0}}
+@media(max-width:1000px){.wardrobe{left:6px}.modelview .stamp{font-size:8px;letter-spacing:.1em}.modelview{--portrait:43px}}
 @media(max-width:760px),(max-aspect-ratio:4/5){
  .modelview{--portrait:clamp(36px,10vw,50px);--rail-gap:clamp(9px,1.6vh,17px);height:clamp(397px,56svh,605px)}
  .wardrobe{left:4vw}.wardrobe button span,.modelview .stamp{display:none}
  .look-label{bottom:14px}.look-label button{height:38px;width:38px}.look-label strong{font-size:13px}
  .look-label div{min-width:105px}.look-label div span{font-size:8px}
  .wear{left:calc(var(--portrait) + 4vw);width:calc(100% - var(--portrait) - 4vw)}
- .wear.wrap canvas{transform:translateX(3%)}
- .wear canvas,.wear.wrap canvas,.wear.qipao canvas,.wear.jacket canvas,.wear.gown canvas,.wear.resort canvas{object-position:50% bottom}
- .wear.kurung canvas{height:100%}
  .spec .inks{margin:16px 0}.spec .actions{margin-top:15px;padding-top:15px}
 }
 @media(max-width:390px){.dial-row{gap:8px}.quarter{gap:4px}.pattern-tools{font-size:12px}.flip{width:33px;height:33px}}
@@ -364,7 +354,7 @@ dialog{background:var(--paper);color:var(--ink);border:0;padding:60px;max-width:
 .layer{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .5s,visibility .5s}
 .layer.on{opacity:1;visibility:visible}
 .layer .contain{width:100%;height:100%;object-fit:contain;padding:5%}
-.layer .cover-img{width:100%;height:100%;object-fit:contain;background:#D9C3A0}
+.layer .cover-img{width:100%;height:100%;object-fit:contain;background:#DECEB2}
 .specdraw{background:#DBC2A2;padding:2%!important}.specdraw text{font:500 19px Arial,Helvetica,sans-serif}
 .cloth{position:absolute;inset:0;background-size:var(--tile,48cqw)}
 .cloth i{position:absolute;inset:0;opacity:0;transition:opacity .25s;background-image:linear-gradient(90deg,#8c2f2a 2px,transparent 2px),linear-gradient(#8c2f2a 2px,transparent 2px);background-size:var(--tile,48cqw) var(--tile,48cqw)}
@@ -396,7 +386,6 @@ dialog{background:var(--paper);color:var(--ink);border:0;padding:60px;max-width:
 .craftgrid .on-model canvas{object-fit:contain;object-position:50% 100%}
 .split{display:grid;grid-template-columns:1fr 1fr}.split.three{grid-template-columns:repeat(3,1fr)}.split>div{background-size:cover;background-position:center;min-width:0;min-height:0;height:100%}
 .split.three>div{background-size:auto;background-position:0 0}
-.mocked{display:grid;grid-template:100%/100%;place-items:center;background:color-mix(in srgb,var(--ground) 30%,#f4f2eb)}.mocked canvas{height:82%;width:auto;filter:drop-shadow(6px 12px 8px #0002)}
 #concepts{padding-top:0}
 .production{background:var(--ink);color:#f8f6f0;padding:clamp(74px,8vw,155px) var(--edge)}
 .production .claim{font:400 clamp(28px,3.3vw,64px)/1.16 var(--serif);letter-spacing:-.035em;max-width:24em;margin:0}
@@ -417,3 +406,19 @@ dialog{background:var(--paper);color:var(--ink);border:0;padding:60px;max-width:
  .production dl{grid-template-columns:1fr;gap:24px}
 }
 @media(min-width:551px) and (max-width:750px){.craftgrid .narrow{grid-column:span 6}.craftgrid .wide{grid-column:span 12}.craftgrid .pic{height:58vw}}
+
+/* Twelve mannequins */
+.wardrobe{grid-template-columns:repeat(2,var(--portrait));grid-auto-flow:row;gap:var(--rail-gap) 9px}
+.modelview{--portrait:clamp(42px,min(3.6vw,6.6vh),64px)}
+.wardrobe img{object-position:50% 21%}
+.wear{left:calc(var(--portrait) * 2 + 18px);width:calc(100% - var(--portrait) * 2 - 18px);top:2%;height:97%}
+.wear canvas,.wear img{height:100%;width:100%;object-position:50% 50%}
+.look-label{left:calc(50% + var(--portrait) + 9px)}
+.runway canvas{object-position:64% 50%}
+.silk.runway{top:3vh;bottom:2vh}
+@media(max-width:760px),(max-aspect-ratio:4/5){
+ .modelview{--portrait:clamp(34px,9.4vw,46px);height:clamp(430px,64svh,680px)}
+ .wardrobe{gap:9px 6px}
+ .wear{left:calc(var(--portrait) * 2 + 4vw + 10px);width:calc(100% - var(--portrait) * 2 - 4vw - 10px)}
+ .silk.runway{top:auto;bottom:8%}.runway canvas{object-position:50% 100%}
+}

@@ -9,7 +9,8 @@ const projects = [
     blocks: [
       {type: 'image', src: 'river-bandana', caption: 'Bandana, 64 × 64 cm. The border turns the corner on a rosette.', tall: true},
       {type: 'image', src: 'river-artwork', caption: 'Back print 30 × 38 cm, chest badge 9 cm, lettering 28 cm.'},
-      {type: 'image', src: 'river-streetwear', caption: 'Hoodie front and back, badge tee and lettering tee.'},
+      {type: 'image', src: 'river-worn', caption: 'Back print on the hoodie, lettering on the tee.', tall: true},
+      {type: 'image', src: 'river-streetwear', caption: 'Flats: hoodie front and back, badge tee and lettering tee.'},
       {type: 'swatches', prints: ['rivermarch', 'rivernight', 'riversand'], caption: 'All-over print, 32 cm repeat, three grounds.'},
       {type: 'models', prints: [['rivermarch', 'resort'], ['rivernight', 'jacket'], ['riversand', 'wrap']], caption: 'The all-over on a camp shirt, a bomber jacket and a wrap dress.'},
       {type: 'image', src: 'river-tape', caption: 'Border tape, in 6 cm and 3 cm widths.'},
@@ -37,7 +38,7 @@ const projects = [
     blocks: [
       {type: 'swatches', prints: ['sprig', 'sprigrose', 'sprigice'], caption: 'Scatter Sprig. One sprig, one leaf, one dot.'},
       {type: 'swatches', prints: ['wave', 'wavedenim', 'waveolive'], caption: 'Slow Wave. One wide and one thin line.'},
-      {type: 'models', prints: [['sprigrose', 'wrap'], ['wavedenim', 'resort'], ['sprigice', 'gown']], caption: 'On a wrap dress, a camp shirt and a draped gown.'},
+      {type: 'models', prints: [['sprigrose', 'maxi'], ['wavedenim', 'skirt'], ['sprig', 'set']], caption: 'On a maxi dress, a pleated skirt and a shirt with matching trousers.'},
       {type: 'image', src: 'soft-stripes', caption: 'Fine breton 1.8 cm, mixed rhythm 4.5 cm and shirting 2.4 cm.'},
       {type: 'image', src: 'soft-graphic', caption: 'Chest graphic, about 18 cm wide, on three grounds.'},
       {type: 'image', src: 'soft-garments', caption: 'Flats to check scale and placement.'}

@@ -14,6 +14,10 @@ Use the separate standalone HTML for an offline preview. It embeds the current i
 
 Edit the **profile** section in collection.js. The email field sets the public address for Get in touch, the About page and print enquiries. These links open a mail app. Visitors can also copy the address from About. LinkedIn is a separate profile link. Experience is hidden until the list contains entries. For example, set experience to an array with an object like `{dates:'2024–2025', role:'Print designer', studio:'Studio name'}`. Change the photo by replacing assets/saksham.webp with a transparent 2:3 portrait. The current image is an AI-assisted fashion edit of the original photograph.
 
+## Mannequins
+
+The twelve looks are AI-generated faceless mannequins in plain white clothes, saved as assets/m-<name>.webp. The prints are laid on them in the browser. `mannequins` in looks.js says how the print lies on each garment. A sharper picture in the same pose can replace a file without other changes.
+
 ## Add artwork
 
 Each collection record has an id, title, category, five HEX colours and a short note. The first colour sets the page tint. The first five full entries appear on the cover. Place a matching WebP in assets using the id as filename. Use lowercase letters, digits and hyphens. An entry marked study is a low-resolution archive preview and stays out of the product studio. The gallery initially shows 12 prints and loads more in groups of 24.
